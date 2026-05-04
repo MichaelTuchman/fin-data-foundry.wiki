@@ -24,6 +24,7 @@ metadata/
 - Upload bank CSV files to:
 ```
 raw/<bank>/
+---
 
 ## 3. Upload Metadata
 -upload 
@@ -58,6 +59,7 @@ LOCATION 's3://your-finance-data/raw/';
 ```
 
 This is NOT a mistake - we should be pointing to the raw data, not any particular bank.  This removes the need for too many UNION queries.
+---
 
 ## 5. Verify Ingestion
 ```sql
@@ -65,6 +67,7 @@ SELECT "$path", col01
 FROM finances.raw_csv
 LIMIT 20;
 ```
+----
 
 ## 6. Query your standardized output.  You now have a unified transaction dataset.
 
