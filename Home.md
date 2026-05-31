@@ -10,6 +10,7 @@ This Wiki contains setup instructions and technical details for using the fin-da
 - [Architecture](./Architecture)
 - [Adding a New Bank](./Adding-a-New-Bank)
 - [Future Directions](./Future-directions)
+- [Metadata](./Metadata)
 
 ---
 
