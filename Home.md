@@ -11,6 +11,7 @@ This Wiki contains setup instructions and technical details for using the fin-da
 - [Adding a New Bank](./Adding-a-New-Bank)
 - [Future Directions](./Future-directions)
 - [Metadata](./Metadata)
+- [Uploading Financial Data](./file_format)
 
 ---
 
