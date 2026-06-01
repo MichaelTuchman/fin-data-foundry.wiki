@@ -154,3 +154,9 @@ wf_202501_202501.csv
 
 
 The system should normalize both forms internally.
+
+## Fallback Rule
+
+If a file name does not contain a recognizable year, month, quarter, or date range, Financial Foundry may fall back to assuming that `col01` contains a transaction date.
+
+This fallback exists only for legacy or irregular files. New files should include date information in the file name whenever possible.
