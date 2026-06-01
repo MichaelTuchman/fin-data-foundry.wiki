@@ -1,4 +1,6 @@
-Once your metadata for account, layout, and layout columns are uploaded to your S3 finances bucket, you may begin uploading data.  When doing so, you must obey naming conventions for putting dates in filenames.   The system uses this information to find the appropriate layout for each date, NOT the data in the file.   This is to avoid a circular dependency that we don't know where the date will be in the file  yet.
+Once your metadata for account, layout, and layout columns are uploaded to your S3 finances bucket, you may begin uploading data.  Recall that you will update data to s3://<your bucket root>/raw. 
+
+When doing so, obey naming conventions for putting dates in filenames.   The system uses this information to find the appropriate layout for each file, before it even sees the FI data.
 
 # File Name Date Parsing
 
