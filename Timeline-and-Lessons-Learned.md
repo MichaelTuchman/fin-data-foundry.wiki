@@ -1,59 +1,97 @@
-# May 31
+# 2026-05-31
 
-## Circular Dependency Resolved
+## Decision
 
-We discovered that layout selection requires
-information that exists before layout interpretation.
+Resolved a circular dependency between layout selection and data interpretation.
 
-Solved by making all data files contain a date as part of their filename so we could assign layouts without seeing the data.
+All source files must include a date in the filename so that layouts can be selected before any file contents are examined.
 
-## Removal of active for layouts
+## Rationale
 
-We realized:
-```
-effective_start_dt
-effective_end_dt
-```
-already encode validity.
+Layout selection requires contextual information that must be available before the layout itself can be applied. Using filename dates allows layout resolution to occur without inspecting the data.
 
-## Lesson
+## Lesson Learned
 
-Don't store the same fact twice.  A recurring theme.
+Metadata required to interpret data must be available before interpretation begins.
 
-# May 1
+---
 
-## Schema on read instead of bank specific ingestion
+# 2026-05-31
 
-## Original direction
+## Decision
 
-Something closer to:
+Removed the `active` flag from layout metadata.
 
-```
-Wells Fargo parser
-Chase parser
-Discover parser
-```
+## Rationale
 
-with bank-specific logic.
+Layout validity is fully described by:
 
-What changed
-We moved toward:
+- `effective_start_dt`
+- `effective_end_dt`
 
-```
+Maintaining an additional `active` flag duplicates information and creates opportunities for inconsistency.
+
+## Lesson Learned
+
+Do not store the same fact twice.
+
+This has become a recurring architectural principle throughout the project.
+
+---
+
+# 2026-06-01
+
+## Decision
+
+Adopted a schema-on-read architecture rather than bank-specific ingestion pipelines.
+
+## Original Direction
+
+Separate ingestion logic for each institution:
+
+- Wells Fargo parser
+- Chase parser
+- Discover parser
+- etc.
+
+## Final Direction
+
+A generic ingestion layer:
+
+text
 raw_csv
 (col01-col10)
-```
 
-plus metadata.
-## Lesson
+Combined with metadata-driven interpretation.
+
+## Rationale
+
+Preserving source data in a generic format reduces complexity, minimizes bank-specific code, and allows new institutions to be onboarded through metadata rather than software changes.
+
+## Lesson Learned
 
 Preserve information first. Interpret it later.
 
-__This may be the single most important architectural decision in the project.__
+This may be the most important architectural decision in the project.
 
+# 2026-06-03
+## Decision
 
-June 3
+Deferred household-level financial semantics from the transaction normalization layer.
 
-When a proposed change alters business meaning,
-first determine which layer owns that meaning.
-Only then modify the code.
+## Rationale
+
+Questions such as:
+
+expense versus transfer
+liability sign inversion
+payment matching
+household cash flow
+
+depend on business interpretation rather than source data normalization.
+
+These concerns belong in a reporting or analysis layer, not in transaction ingestion.
+
+## Lesson Learned
+
+When a proposed change alters business meaning, first determine which layer owns that meaning. Only then modify the code.
