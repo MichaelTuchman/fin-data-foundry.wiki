@@ -14,6 +14,12 @@ Layout selection requires contextual information that must be available before t
 
 Metadata required to interpret data must be available before interpretation begins.
 
+## Process lesson Learned
+
+When a new idea appears,
+decide whether it is required for the current milestone.
+If not, record it and keep moving.
+
 ---
 
 # 2026-05-31
