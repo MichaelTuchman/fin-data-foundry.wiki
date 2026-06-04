@@ -50,3 +50,10 @@ plus metadata.
 Preserve information first. Interpret it later.
 
 __This may be the single most important architectural decision in the project.__
+
+
+June 3
+
+When a proposed change alters business meaning,
+first determine which layer owns that meaning.
+Only then modify the code.
