@@ -101,3 +101,8 @@ These concerns belong in a reporting or analysis layer, not in transaction inges
 ## Lesson Learned
 
 When a proposed change alters business meaning, first determine which layer owns that meaning. Only then modify the code.
+
+# 2026-06-06
+
+## Lesson Learned
+Hidden engine metadata should be captured once at the ingestion boundary and converted into normal data before any downstream transformation logic.
