@@ -126,3 +126,37 @@ Physical storage metadata should be translated into business metadata at the ear
 A fact should have a single owner. Once information has been derived from `$path`, all subsequent processing should use the derived columns rather than re-interpreting the file path.
 
 This reduces ambiguity, prevents duplicated logic, and makes the pipeline more resilient as additional views and joins are introduced.
+
+# June 6, 2026
+
+## Decision
+
+Introduce dedicated layers to isolate system-generated metadata before deriving business context.
+
+The pipeline now separates:
+
+- `raw_boundary` for Athena-generated metadata (`source_file_path`)
+- `raw_serial` for temporary row serialization (`raw_row_serial`)
+
+before any file naming conventions are interpreted.
+
+## Rationale
+
+`source_file_path` and `raw_row_serial` are implementation details of the ingestion process. They are useful for identifying files and preserving row identity during transformations, but they are not business concepts.
+
+By isolating these fields early, subsequent layers can operate on business-oriented concepts derived from the file naming convention:
+
+- `source_system`
+- `account_id`
+- `file_start_dt`
+- `file_end_dt`
+
+As a result, layout resolution is based on business metadata rather than Athena-specific metadata or transformation mechanics.
+
+## Lesson Learned
+
+Separate technical metadata from business metadata as early as possible.
+
+System-generated identifiers such as file paths and temporary row serializations should be resolved in dedicated boundary layers. Downstream logic should operate on business concepts whenever possible.
+
+This creates cleaner layer responsibilities, reduces coupling to Athena-specific behavior, and makes the layout resolution process easier to understand and maintain.
