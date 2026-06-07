@@ -103,6 +103,26 @@ These concerns belong in a reporting or analysis layer, not in transaction inges
 When a proposed change alters business meaning, first determine which layer owns that meaning. Only then modify the code.
 
 # 2026-06-06
+# June 6
+
+## Decision
+
+Treat file-level metadata (such as source system, account ID, and date range) as a responsibility of `vw_raw_csv_file_context`.
+
+Downstream views should consume these derived fields and should not reference `$path` directly.
+
+## Rationale
+
+The introduction of additional views and joins exposed a hidden assumption in the design: `$path` belongs to a specific underlying table, not to the logical row after multiple datasets have been combined.
+
+As the pipeline grew more complex, references to `$path` became ambiguous, causing query failures and creating tight coupling between downstream logic and physical file storage details.
+
+By extracting file metadata once and exposing it as ordinary columns, downstream views become independent of S3 implementation details and can operate on business concepts rather than file paths.
 
 ## Lesson Learned
-Hidden engine metadata should be captured once at the ingestion boundary and converted into normal data before any downstream transformation logic.
+
+Physical storage metadata should be translated into business metadata at the earliest practical layer.
+
+A fact should have a single owner. Once information has been derived from `$path`, all subsequent processing should use the derived columns rather than re-interpreting the file path.
+
+This reduces ambiguity, prevents duplicated logic, and makes the pipeline more resilient as additional views and joins are introduced.
