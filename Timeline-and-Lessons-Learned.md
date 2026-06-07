@@ -103,7 +103,6 @@ These concerns belong in a reporting or analysis layer, not in transaction inges
 When a proposed change alters business meaning, first determine which layer owns that meaning. Only then modify the code.
 
 # 2026-06-06
-# June 6
 
 ## Decision
 
@@ -126,8 +125,6 @@ Physical storage metadata should be translated into business metadata at the ear
 A fact should have a single owner. Once information has been derived from `$path`, all subsequent processing should use the derived columns rather than re-interpreting the file path.
 
 This reduces ambiguity, prevents duplicated logic, and makes the pipeline more resilient as additional views and joins are introduced.
-
-# June 6, 2026
 
 ## Decision
 
