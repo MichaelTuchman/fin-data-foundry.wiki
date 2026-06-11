@@ -157,3 +157,127 @@ Separate technical metadata from business metadata as early as possible.
 System-generated identifiers such as file paths and temporary row serializations should be resolved in dedicated boundary layers. Downstream logic should operate on business concepts whenever possible.
 
 This creates cleaner layer responsibilities, reduces coupling to Athena-specific behavior, and makes the layout resolution process easier to understand and maintain.
+
+# June 6 through June 11
+
+# Decision
+
+## Layout Selection and Layout Definition Are Separate Responsibilities
+
+### Rationale
+
+We originally used metadata_layouts to determine both what a layout was and when it should be applied.
+
+As the system matured, it became clear that these are different concerns. One metadata structure determines which layout applies to a file, while another defines what each column means.
+
+### Lesson Learned
+
+A metadata object should have a single responsibility. Selecting a layout and defining a layout are different responsibilities and should be represented separately.
+
+# Decision
+
+## Key Metadata by Source System and Account
+
+### Rationale
+
+Layout behavior was initially associated primarily with source systems. As additional accounts were introduced, it became apparent that accounts from the same institution could evolve independently.
+
+### Lesson Learned
+
+When metadata varies at the account level, account identity must be part of the metadata key. Do not assume all accounts from the same source system behave identically.
+
+# Decision
+
+## Introduce Validation Type and Validation Rule
+
+### Rationale
+
+Regular expressions were originally used for all validation tasks, including dates. Date validation exposed a mismatch because date formats are not naturally expressed as regular expressions.
+
+### Lesson Learned
+
+Different kinds of validation should not be forced into the same representation. Metadata should describe the type of validation being performed, not just the validation rule itself.
+
+# Decision
+
+## Preserve Regular Expressions as a Validation Mechanism
+
+### Rationale
+
+Date formats motivated the introduction of validation_type, but many fields are still naturally expressed using regular expressions.
+
+### Lesson Learned
+
+New abstractions should extend existing capabilities rather than replace them prematurely. Preserve simple mechanisms until there is a clear reason to retire them.
+
+# Decision
+
+## Make Canonical Long the Validation Layer
+
+### Rationale
+
+Validation logic was beginning to appear in multiple places. The long representation is the first layer where raw values and metadata meet.
+
+### Lesson Learned
+
+Validation should occur at the earliest layer that possesses both the raw data and the metadata required to interpret it.
+
+# Decision
+
+## Propagate Context Through the Pipeline
+
+### Rationale
+
+Attributes such as source_system, account_id, account_type, institution, and layout_id become increasingly valuable downstream.
+
+### Lesson Learned
+
+Context is inexpensive to carry forward and expensive to reconstruct later. Preserve useful metadata throughout the pipeline whenever practical.
+
+# Decision
+
+## Metadata Is Data, Not Code
+
+### Rationale
+
+As metadata editing became more frequent, requiring Git commits for every metadata change became cumbersome. Metadata increasingly behaved like operational configuration rather than application source code.
+
+### Lesson Learned
+
+Store system behavior in source control, but allow operational metadata to evolve independently when appropriate.
+
+# Decision
+
+## Prioritize Traceability Over Auditability
+
+### Rationale
+
+The immediate requirement is to explain how a transaction was interpreted, transformed, and analyzed. Tracking every metadata edit provides less value than tracing the lineage of a transaction.
+
+### Lesson Learned
+
+Build observability for business outcomes before building audit trails for administrative actions.
+
+# Decision
+
+## Validation Terminology Should Reflect Intent
+
+### Rationale
+
+Names such as expected_pattern and row_pattern_passed became misleading once non-regex validation methods were introduced.
+
+### Lesson Learned
+
+Metadata names should describe business meaning rather than implementation details.
+
+# Decision
+
+## The Effort Required to Understand a Value Should Not Grow Linearly With the Number of Transformations
+
+### Rationale
+
+Repeated debugging sessions exposed how difficult it was to determine why a value appeared in its final form.
+
+### Lesson Learned
+
+Observability is a first-class requirement. Every transformation layer should make it easier—not harder—to explain the origin and interpretation of a value.
