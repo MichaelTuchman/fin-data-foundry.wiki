@@ -399,12 +399,12 @@ rather than:
 
 None of these were obvious on day 1:
 
-Layouts change over time.
-Files can cover a month, quarter, year, or arbitrary date range.
-Account identity is encoded in S3 paths.
-Historical catch-up files exist.
-Blank end dates have business meaning.
-Header rows must coexist with data rows.
-Regex validation must be metadata-driven.
-Observability must exist at every layer.
-The system must explain omissions, not merely produce them.
+* Layouts change over time.
+* Files can cover a month, quarter, year, or arbitrary date range.
+* Account identity is encoded in S3 paths.
+* Historical catch-up files exist.
+* Blank end dates have business meaning.
+* Header rows will coexist with data rows.
+* Regex validation must be metadata-driven.
+* Observability must exist at every layer.
+* The system must explain omissions, not leave us to play detective. 
