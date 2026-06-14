@@ -281,3 +281,96 @@ Repeated debugging sessions exposed how difficult it was to determine why a valu
 ### Lesson Learned
 
 Observability is a first-class requirement. Every transformation layer should make it easier—not harder—to explain the origin and interpretation of a value.
+
+# 2026-06-14
+
+## Decision
+
+Account identity is defined by the S3 directory structure:
+
+(source_system, account_id)
+
+where:
+
+raw/wf/jc/
+raw/bhg/mc/
+raw/jtb/mc/
+
+produces:
+
+wf,jc
+bhg,mc
+jtb,mc
+
+Metadata tables must use the same business keys as those derived from file_context.
+
+## Rationale
+
+A significant amount of debugging effort was spent investigating layout matching failures that ultimately stemmed from inconsistent interpretations of account_id.
+
+Some metadata assumed values such as:
+
+bhg_mc
+jtb_mc
+
+while file_context derived:
+
+mc
+
+from the S3 path structure.
+
+The pipeline behaved correctly, but joins failed because different layers assigned different meanings to the same key.
+
+## Lesson Learned
+
+Business keys must have a single declared meaning throughout the system.
+
+When a key is derived from file paths, metadata must conform to the derived value rather than introducing alternative representations.
+
+
+# 2026-06-14
+
+## Decision
+
+Blank layout_valid_to represents an open-ended validity period.
+
+The layout remains valid until explicitly superseded.
+
+## Rationale
+
+The original implementation interpreted a blank layout_valid_to as current_date.
+
+This caused JTB files to disappear from layout_match because the file's derived coverage period extended beyond the day the query was executed.
+
+The metadata meaning and SQL implementation had diverged.
+
+## Lesson Learned
+
+Metadata semantics must be implemented directly.
+
+If a blank value has business meaning, express that meaning explicitly rather than approximating it with a surrogate value.
+
+
+# 2026-06-14
+
+## Decision
+
+file_context is the primary observability layer for row omission defects.
+
+## Rationale
+
+Missing rows initially appeared to be problems in layout matching and downstream transformations.
+
+By examining file_context grouped by source_system, account_id, file_start_dt, and file_end_dt, the causes became visible:
+
+- BHG rows disappeared due to S3 path changes.
+- WF rows disappeared due to layout validity boundaries.
+- JTB rows disappeared due to interpretation of open-ended dates.
+
+The downstream layers were only reflecting omissions that had already occurred.
+
+## Lesson Learned
+
+When row counts do not reconcile, begin investigation at file_context.
+
+It is the first layer where file discovery, account identity, and file date interpretation become visible and explainable.
