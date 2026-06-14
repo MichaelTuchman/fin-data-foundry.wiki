@@ -158,8 +158,8 @@ Adding a new bank consists of:
 
 ```
 Upload data → Define metadata → Query output
-```
 
-The pipeline automatically adapts based on metadata.
+**The pipeline automatically adapts based on metadata.**
 
+The key insight is that layout controls are not just metadata. _They are effectively a routing table for the pipeline. A mistake there can make entire files disappear even when every downstream layer is working correctly._
 
