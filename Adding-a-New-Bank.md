@@ -109,6 +109,48 @@ You should now see standardized transactions.
 - Layout changes over time are handled via effective dates
 
 ---
+## Creating Layout Controls
+
+Layout controls determine which layout is assigned to a file based on:
+
+- source_system
+- account_id
+- file_start_dt
+- file_end_dt
+
+When creating layout controls:
+
+1. Think in terms of file coverage periods rather than institution history.
+2. Ensure every expected file period maps to exactly one layout.
+3. Ensure no file period maps to zero layouts.
+4. Blank layout_valid_to means "valid until further notice".
+
+### Validation
+
+After creating or modifying layout controls, run:
+
+```sql
+select
+    source_system,
+    account_id,
+    file_start_dt,
+    file_end_dt,
+    count(*) as n
+from finances.file_context
+group by
+    source_system,
+    account_id,
+    file_start_dt,
+    file_end_dt
+order by
+    source_system,
+    account_id,
+    file_start_dt;
+```
+
+Review the resulting file periods and verify that each period is covered by exactly one layout control record.
+```
+---
 
 ## Summary
 
@@ -119,3 +161,5 @@ Upload data → Define metadata → Query output
 ```
 
 The pipeline automatically adapts based on metadata.
+
+
