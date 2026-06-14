@@ -374,3 +374,23 @@ The downstream layers were only reflecting omissions that had already occurred.
 When row counts do not reconcile, begin investigation at file_context.
 
 It is the first layer where file discovery, account identity, and file date interpretation become visible and explainable.
+
+## Decision
+
+Layout controls are assigned based on file coverage periods, not historical knowledge of when a bank introduced a format.
+
+## Rationale
+
+A historical catch-up file spanning many years failed layout matching even though the underlying file structure was compatible with the layout.
+
+The problem was not the layout itself but the validity boundaries used to select it.
+
+## Lesson Learned
+
+When creating layout controls, think in terms of:
+
+"What file date ranges should use this layout?"
+
+rather than:
+
+"When did the institution introduce this layout?"
