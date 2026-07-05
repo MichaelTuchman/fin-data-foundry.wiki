@@ -16,6 +16,23 @@ Investigation showed that the AMEX Gold layout used:
 date
 ```
 
+### Date
+2026-07-05
+
+### Decision
+Generalize the canonical transaction contract to support banks whose meaningful transaction description is not stored in a column named "Description", and to support banks that provide separate debit and credit amount columns instead of a single signed amount.
+
+### Rationale
+The Fulton National Bank export demonstrated that the canonical schema had made two implicit assumptions:
+
+- The source column named "Description" always contained the meaningful transaction description.
+- Every institution provided a single signed amount field.
+
+Neither assumption proved to be universally true. Fulton stores the meaningful transaction text in the "Memo" column and provides separate debit and credit amount fields. Rather than introducing bank-specific SQL, the canonical schema was expanded to express these concepts explicitly through metadata.
+
+### Lesson Learned
+Canonical field names should describe the semantic role of the data within Finance Foundry, not the source institution's column names. When a new institution exposes a previously unrecognized concept, the preferred solution is to enrich the canonical contract rather than introduce source-specific logic.
+
 instead of:
 
 ```text
