@@ -216,3 +216,88 @@ causing valid AMEX dates to fail validation.
 ## Lesson Learned
 
 Validation types may safely be normalized for comparison purposes, but validation rules themselves are executable metadata and should not be altered during ingestion.
+
+---
+## 07-05-26
+
+### Decision
+Generalize the canonical transaction contract to support institutions that store the meaningful transaction description in a column other than "Description."
+
+### Rationale
+Fulton Bank stores the meaningful transaction text in the `Memo` column, while its `Description` column contains a bank-generated transaction classification (for example, `WITHDRAWAL` or `POS PUR`).
+
+The canonical field `description` was redefined to mean the meaningful transaction description regardless of the source column name. A new canonical field, `source_transaction_type`, was introduced to preserve bank-generated transaction classifications.
+
+### Lesson Learned
+Canonical field names describe semantic meaning, not source column names.
+
+---
+### Decision
+Extend the canonical schema to support separate debit and credit amount columns.
+
+### Rationale
+Fulton exports separate `Amount Debit` and `Amount Credit` columns instead of a single signed amount.
+
+The canonical schema was expanded with `debit_amount` and `credit_amount` while preserving compatibility with layouts that provide a single signed `amount`.
+
+### Lesson Learned
+New source layouts should be accommodated by extending the canonical contract rather than introducing bank-specific SQL.
+
+---
+
+### Decision
+Add `debit_amount_convention` to `metadata_layout_controls`.
+
+### Rationale
+Institutions may represent debit amounts using different sign conventions. Fulton exports debit amounts as negative values, while other institutions may export them as positive values.
+
+The debit sign convention is therefore a property of the layout rather than the account itself.
+
+### Lesson Learned
+File interpretation rules belong in `metadata_layout_controls`. Account metadata describes the account, while layout metadata describes how to interpret a particular file layout.
+
+---
+
+### Decision
+Continue separating lexical cleaning from semantic normalization.
+
+### Rationale
+Bank-generated phrases such as `POS PUR`, `REGION 1 POS`, and similar tokens have semantic meaning and should not be removed during deterministic cleaning. They belong in the semantic normalization stage after transaction typing.
+
+### Lesson Learned
+Lexical cleanup should remain deterministic and metadata-independent. Semantic interpretation should occur only after transaction typing.
+
+---
+
+### Decision
+Defer implementation of metadata-driven semantic normalization.
+
+### Rationale
+Athena SQL is well suited for deterministic transformations but becomes cumbersome for ordered, metadata-driven normalization rules involving multiple regular-expression replacements.
+
+### Lesson Learned
+Not every capability belongs in the SQL pipeline. A future metadata-driven normalization engine may be better implemented in R or Python while preserving Athena as the canonical ingestion and typing pipeline.
+
+---
+
+### Decision
+Reserve canonical field names.
+
+### Rationale
+Fulton demonstrated that source column names cannot be assumed to correspond to canonical meanings.
+
+Reserved canonical field names define the semantic contract of Finance Foundry and are independent of the names used by individual financial institutions.
+
+### Lesson Learned
+Users map source columns to canonical meanings. Source column names should never determine canonical semantics.
+
+---
+
+### Decision
+Treat metadata schema evolution as an extension of the Finance Foundry contract.
+
+### Rationale
+Supporting Fulton required extending the metadata schema rather than introducing institution-specific SQL. New concepts such as `debit_amount`, `credit_amount`, `source_transaction_type`, and `debit_amount_convention` became explicit parts of the canonical contract.
+
+### Lesson Learned
+Extending the metadata schema is a normal part of evolving the Finance Foundry contract. New concepts should be introduced deliberately, documented, and expressed through metadata whenever possible.
