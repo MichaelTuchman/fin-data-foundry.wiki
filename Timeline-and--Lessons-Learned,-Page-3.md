@@ -54,3 +54,129 @@ When source structure and narration disagree, Finance Foundry should trust the s
 A reliable trace must follow both the amount and its source-column provenance through the pipeline. The first layer that loses or overrides the distinction between debit and credit owns the defect.
 
 This is a layer-ownership issue, not merely an incorrect Fulton sign convention.
+
+````markdown
+# 2026-08-01
+
+## Decision
+
+Finance Foundry will interpret transaction amounts according to a layout-level `amount_model`, rather than relying only on an account-level debit sign convention.
+
+The supported models are:
+
+- `single_signed`
+- `single_debit_positive`
+- `split_signed`
+- `split_unsigned`
+
+Fulton Checking uses:
+
+```yaml
+amount_model: split_signed
+````
+
+For this model, the debit and credit columns already contain correctly signed values. Finance Foundry therefore selects the populated value without subtracting the columns or applying an additional sign reversal.
+
+The canonical pipeline will retain the following provenance fields:
+
+* `amount_model`
+* `amount_source_field`
+* `amount_d_source`
+* `debit_amount`
+* `debit_amount_d`
+* `credit_amount`
+* `credit_amount_d`
+
+## Rationale
+
+The Fulton source file contains separate debit and credit columns:
+
+```text
+ACH CREDIT  → credit_amount = 19740.00
+ACH DEBIT   → debit_amount  = -19788.86
+```
+
+The original `canon_wide` logic calculated:
+
+```text
+debit_amount - credit_amount
+```
+
+That logic assumed both columns contained unsigned magnitudes. Fulton’s columns were already signed, so the calculation incorrectly converted credits to negative amounts while leaving debits negative.
+
+This produced the misleading result that both of the following transactions were cash outflows:
+
+```text
+Michael Tuchman ACH CREDIT       -19740.00
+29465493 PO 1072041 ACH DEBIT    -19788.86
+```
+
+The descriptions were not the source of the error. The structured debit and credit columns correctly identified both transaction direction and amount. The defect was introduced when the canonicalization layer recomputed a sign that the source had already supplied.
+
+The correction moved amount interpretation to layout metadata because sign representation is a property of a particular file layout, not necessarily of an institution or account across all time.
+
+The final exported results were verified as:
+
+```text
+2026-01-15  WIRE TRFR IN        +20000.01
+2026-01-20  WIRE TRANSFER OUT   -12500.00
+2026-05-18  ACH CREDIT          +19740.00
+2026-05-22  ACH DEBIT           -19788.86
+```
+
+All 268 Fulton rows in `canon_wide` received non-null calculated amounts after the corrected metadata was deployed.
+
+## Lesson Learned
+
+A canonical data pipeline should not infer transaction direction from descriptive text when structured source fields provide stronger evidence.
+
+More importantly, the pipeline must distinguish between:
+
+```text
+where an amount appeared
+```
+
+and:
+
+```text
+how the source represents its sign
+```
+
+Column mappings identify the source field. The layout-level amount model defines how that field should be interpreted. These are separate metadata responsibilities.
+
+This incident was an important test of the Finance Foundry architecture because the defect could be traced through every layer:
+
+```text
+source CSV
+→ layout-column metadata
+→ canon_long
+→ canon_wide
+→ trans_analy
+→ trans_cleaned
+→ trans_typed
+→ trans_normalized
+→ trans_export
+```
+
+The system succeeded because it retained enough source identity to prove that the original debit and credit values were correct and to locate the precise layer where the sign was corrupted.
+
+The investigation also demonstrated that verification must proceed in dependency order:
+
+```text
+local YAML
+→ generated CSV
+→ deployed S3 object
+→ Athena metadata table
+→ canonical view
+→ final export view
+```
+
+A correct local file does not prove that the deployed metadata is current. A correct intermediate view does not prove that the final consumer-facing view is correct. Each boundary must be verified directly.
+
+The durable principle is:
+
+> Preserve source provenance, declare source semantics in metadata, and verify the final business-facing output—not merely the transformation where the fix was implemented.
+
+```
+```
+
